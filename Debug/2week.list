@@ -1,0 +1,1628 @@
+
+2week.elf:     file format elf32-littlearm
+
+Sections:
+Idx Name          Size      VMA       LMA       File off  Algn
+  0 .isr_vector   000001c4  08000000  08000000  00001000  2**0
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  1 .text         000007f4  080001c4  080001c4  000011c4  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, CODE
+  2 .rodata       0000000c  080009b8  080009b8  000019b8  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  3 .ARM.extab    00000000  080009c4  080009c4  00002004  2**0
+                  CONTENTS, READONLY
+  4 .ARM          00000000  080009c4  080009c4  00002004  2**0
+                  CONTENTS, READONLY
+  5 .preinit_array 00000000  080009c4  080009c4  00002004  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  6 .init_array   00000004  080009c4  080009c4  000019c4  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  7 .fini_array   00000004  080009c8  080009c8  000019c8  2**2
+                  CONTENTS, ALLOC, LOAD, READONLY, DATA
+  8 .data         00000004  20000000  080009cc  00002000  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  9 .bss          0000005c  20000004  080009d0  00002004  2**2
+                  ALLOC
+ 10 ._user_heap_stack 00000600  20000060  080009d0  00002060  2**0
+                  ALLOC
+ 11 .ARM.attributes 00000030  00000000  00000000  00002004  2**0
+                  CONTENTS, READONLY
+ 12 .debug_info   00000e49  00000000  00000000  00002034  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 13 .debug_abbrev 0000071e  00000000  00000000  00002e7d  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 14 .debug_aranges 000001a0  00000000  00000000  000035a0  2**3
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 15 .debug_rnglists 00000113  00000000  00000000  00003740  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 16 .debug_macro  00001f54  00000000  00000000  00003853  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 17 .debug_line   0000260e  00000000  00000000  000057a7  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 18 .debug_str    0000776c  00000000  00000000  00007db5  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .comment      00000043  00000000  00000000  0000f521  2**0
+                  CONTENTS, READONLY
+ 20 .debug_frame  0000040c  00000000  00000000  0000f564  2**2
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 21 .debug_line_str 0000005b  00000000  00000000  0000f970  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+
+Disassembly of section .text:
+
+080001c4 <__do_global_dtors_aux>:
+ 80001c4:	b510      	push	{r4, lr}
+ 80001c6:	4c05      	ldr	r4, [pc, #20]	@ (80001dc <__do_global_dtors_aux+0x18>)
+ 80001c8:	7823      	ldrb	r3, [r4, #0]
+ 80001ca:	b933      	cbnz	r3, 80001da <__do_global_dtors_aux+0x16>
+ 80001cc:	4b04      	ldr	r3, [pc, #16]	@ (80001e0 <__do_global_dtors_aux+0x1c>)
+ 80001ce:	b113      	cbz	r3, 80001d6 <__do_global_dtors_aux+0x12>
+ 80001d0:	4804      	ldr	r0, [pc, #16]	@ (80001e4 <__do_global_dtors_aux+0x20>)
+ 80001d2:	f3af 8000 	nop.w
+ 80001d6:	2301      	movs	r3, #1
+ 80001d8:	7023      	strb	r3, [r4, #0]
+ 80001da:	bd10      	pop	{r4, pc}
+ 80001dc:	20000004 	.word	0x20000004
+ 80001e0:	00000000 	.word	0x00000000
+ 80001e4:	080009a0 	.word	0x080009a0
+
+080001e8 <frame_dummy>:
+ 80001e8:	b508      	push	{r3, lr}
+ 80001ea:	4b03      	ldr	r3, [pc, #12]	@ (80001f8 <frame_dummy+0x10>)
+ 80001ec:	b11b      	cbz	r3, 80001f6 <frame_dummy+0xe>
+ 80001ee:	4903      	ldr	r1, [pc, #12]	@ (80001fc <frame_dummy+0x14>)
+ 80001f0:	4803      	ldr	r0, [pc, #12]	@ (8000200 <frame_dummy+0x18>)
+ 80001f2:	f3af 8000 	nop.w
+ 80001f6:	bd08      	pop	{r3, pc}
+ 80001f8:	00000000 	.word	0x00000000
+ 80001fc:	20000008 	.word	0x20000008
+ 8000200:	080009a0 	.word	0x080009a0
+
+08000204 <CAN_Process>:
+ * 개발 요구사항:
+ * 외부 제어기에서 CAN으로 UDS 명령이 들어오면
+ * SID를 확인하여 DTC Read / Clear / Write 기능을 수행한다.
+ */
+void CAN_Process(void)
+{
+ 8000204:	b580      	push	{r7, lr}
+ 8000206:	af00      	add	r7, sp, #0
+    if (canRxFlag == 1U)
+ 8000208:	4b0e      	ldr	r3, [pc, #56]	@ (8000244 <CAN_Process+0x40>)
+ 800020a:	781b      	ldrb	r3, [r3, #0]
+ 800020c:	b2db      	uxtb	r3, r3
+ 800020e:	2b01      	cmp	r3, #1
+ 8000210:	d116      	bne.n	8000240 <CAN_Process+0x3c>
+    {
+        canRxFlag = 0U;
+ 8000212:	4b0c      	ldr	r3, [pc, #48]	@ (8000244 <CAN_Process+0x40>)
+ 8000214:	2200      	movs	r2, #0
+ 8000216:	701a      	strb	r2, [r3, #0]
+
+        /*
+         * UDS ReadDTCInformation
+         * SID = 0x19
+         */
+        switch (rxData[1])
+ 8000218:	4b0b      	ldr	r3, [pc, #44]	@ (8000248 <CAN_Process+0x44>)
+ 800021a:	785b      	ldrb	r3, [r3, #1]
+ 800021c:	2b2e      	cmp	r3, #46	@ 0x2e
+ 800021e:	d00b      	beq.n	8000238 <CAN_Process+0x34>
+ 8000220:	2b2e      	cmp	r3, #46	@ 0x2e
+ 8000222:	dc0c      	bgt.n	800023e <CAN_Process+0x3a>
+ 8000224:	2b14      	cmp	r3, #20
+ 8000226:	d004      	beq.n	8000232 <CAN_Process+0x2e>
+ 8000228:	2b19      	cmp	r3, #25
+ 800022a:	d108      	bne.n	800023e <CAN_Process+0x3a>
+        {
+            case 0x19U:
+                /* Read DTC */
+                CAN_SendDTC_UDS();
+ 800022c:	f000 f80e 	bl	800024c <CAN_SendDTC_UDS>
+                break;
+ 8000230:	e006      	b.n	8000240 <CAN_Process+0x3c>
+
+            case 0x14U:
+                /* Clear DTC */
+                CAN_ClearDTC_UDS();
+ 8000232:	f000 f853 	bl	80002dc <CAN_ClearDTC_UDS>
+                break;
+ 8000236:	e003      	b.n	8000240 <CAN_Process+0x3c>
+
+            case 0x2EU:
+                /* Write DTC, test purpose */
+                CAN_WriteDTC_UDS();
+ 8000238:	f000 f872 	bl	8000320 <CAN_WriteDTC_UDS>
+                break;
+ 800023c:	e000      	b.n	8000240 <CAN_Process+0x3c>
+
+            default:
+                /* Unsupported UDS command */
+                break;
+ 800023e:	bf00      	nop
+        }
+    }
+}
+ 8000240:	bf00      	nop
+ 8000242:	bd80      	pop	{r7, pc}
+ 8000244:	20000020 	.word	0x20000020
+ 8000248:	20000024 	.word	0x20000024
+
+0800024c <CAN_SendDTC_UDS>:
+ *
+ * UDS ReadDTCInformation 요청에 대한 응답 생성.
+ * 실제 환경에서는 HAL_CAN_AddTxMessage()로 txData를 송신한다.
+ */
+static void CAN_SendDTC_UDS(void)
+{
+ 800024c:	b580      	push	{r7, lr}
+ 800024e:	b082      	sub	sp, #8
+ 8000250:	af00      	add	r7, sp, #0
+    DTC_Record_t *dtc;
+
+    memset(txData, 0x00, sizeof(txData));
+ 8000252:	2208      	movs	r2, #8
+ 8000254:	2100      	movs	r1, #0
+ 8000256:	4820      	ldr	r0, [pc, #128]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 8000258:	f000 fb75 	bl	8000946 <memset>
+
+    /*
+     * EEPROM에서 다시 읽은 DTC를 우선 사용한다.
+     * 없다면 현재 RAM의 DTC를 사용한다.
+     */
+    dtc = DTC_GetReadBackRecord();
+ 800025c:	f000 f90e 	bl	800047c <DTC_GetReadBackRecord>
+ 8000260:	6078      	str	r0, [r7, #4]
+
+    if (dtc->status != DTC_STATUS_ACTIVE)
+ 8000262:	687b      	ldr	r3, [r7, #4]
+ 8000264:	791b      	ldrb	r3, [r3, #4]
+ 8000266:	2b01      	cmp	r3, #1
+ 8000268:	d002      	beq.n	8000270 <CAN_SendDTC_UDS+0x24>
+    {
+        dtc = DTC_GetRecord();
+ 800026a:	f000 f8fd 	bl	8000468 <DTC_GetRecord>
+ 800026e:	6078      	str	r0, [r7, #4]
+    /*
+     * UDS Positive Response
+     * Request SID: 0x19
+     * Response SID: 0x59
+     */
+    if (dtc->status == DTC_STATUS_ACTIVE)
+ 8000270:	687b      	ldr	r3, [r7, #4]
+ 8000272:	791b      	ldrb	r3, [r3, #4]
+ 8000274:	2b01      	cmp	r3, #1
+ 8000276:	d11e      	bne.n	80002b6 <CAN_SendDTC_UDS+0x6a>
+    {
+        txData[0] = 0x06U;   /* 응답 데이터 길이 예시 */
+ 8000278:	4b17      	ldr	r3, [pc, #92]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 800027a:	2206      	movs	r2, #6
+ 800027c:	701a      	strb	r2, [r3, #0]
+        txData[1] = 0x59U;   /* Positive Response: 0x19 + 0x40 */
+ 800027e:	4b16      	ldr	r3, [pc, #88]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 8000280:	2259      	movs	r2, #89	@ 0x59
+ 8000282:	705a      	strb	r2, [r3, #1]
+        txData[2] = 0x02U;   /* Report DTC by status mask 예시 */
+ 8000284:	4b14      	ldr	r3, [pc, #80]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 8000286:	2202      	movs	r2, #2
+ 8000288:	709a      	strb	r2, [r3, #2]
+
+        txData[3] = (uint8_t)((dtc->dtcCode >> 16) & 0xFFU);
+ 800028a:	687b      	ldr	r3, [r7, #4]
+ 800028c:	681b      	ldr	r3, [r3, #0]
+ 800028e:	0c1b      	lsrs	r3, r3, #16
+ 8000290:	b2da      	uxtb	r2, r3
+ 8000292:	4b11      	ldr	r3, [pc, #68]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 8000294:	70da      	strb	r2, [r3, #3]
+        txData[4] = (uint8_t)((dtc->dtcCode >> 8) & 0xFFU);
+ 8000296:	687b      	ldr	r3, [r7, #4]
+ 8000298:	681b      	ldr	r3, [r3, #0]
+ 800029a:	0a1b      	lsrs	r3, r3, #8
+ 800029c:	b2da      	uxtb	r2, r3
+ 800029e:	4b0e      	ldr	r3, [pc, #56]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 80002a0:	711a      	strb	r2, [r3, #4]
+        txData[5] = (uint8_t)(dtc->dtcCode & 0xFFU);
+ 80002a2:	687b      	ldr	r3, [r7, #4]
+ 80002a4:	681b      	ldr	r3, [r3, #0]
+ 80002a6:	b2da      	uxtb	r2, r3
+ 80002a8:	4b0b      	ldr	r3, [pc, #44]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 80002aa:	715a      	strb	r2, [r3, #5]
+        txData[6] = dtc->status;
+ 80002ac:	687b      	ldr	r3, [r7, #4]
+ 80002ae:	791a      	ldrb	r2, [r3, #4]
+ 80002b0:	4b09      	ldr	r3, [pc, #36]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 80002b2:	719a      	strb	r2, [r3, #6]
+     * HAL_CAN_AddTxMessage(&hcan1, &txHeader, txData, &txMailbox);
+     *
+     * 현재는 하드웨어가 없으므로 txData를 구성하는 것까지만 수행한다.
+     */
+    (void)txCanId;
+}
+ 80002b4:	e00b      	b.n	80002ce <CAN_SendDTC_UDS+0x82>
+        txData[0] = 0x03U;
+ 80002b6:	4b08      	ldr	r3, [pc, #32]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 80002b8:	2203      	movs	r2, #3
+ 80002ba:	701a      	strb	r2, [r3, #0]
+        txData[1] = 0x59U;
+ 80002bc:	4b06      	ldr	r3, [pc, #24]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 80002be:	2259      	movs	r2, #89	@ 0x59
+ 80002c0:	705a      	strb	r2, [r3, #1]
+        txData[2] = 0x02U;
+ 80002c2:	4b05      	ldr	r3, [pc, #20]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 80002c4:	2202      	movs	r2, #2
+ 80002c6:	709a      	strb	r2, [r3, #2]
+        txData[3] = 0x00U;
+ 80002c8:	4b03      	ldr	r3, [pc, #12]	@ (80002d8 <CAN_SendDTC_UDS+0x8c>)
+ 80002ca:	2200      	movs	r2, #0
+ 80002cc:	70da      	strb	r2, [r3, #3]
+}
+ 80002ce:	bf00      	nop
+ 80002d0:	3708      	adds	r7, #8
+ 80002d2:	46bd      	mov	sp, r7
+ 80002d4:	bd80      	pop	{r7, pc}
+ 80002d6:	bf00      	nop
+ 80002d8:	2000002c 	.word	0x2000002c
+
+080002dc <CAN_ClearDTC_UDS>:
+
+static void CAN_ClearDTC_UDS(void)
+{
+ 80002dc:	b580      	push	{r7, lr}
+ 80002de:	b082      	sub	sp, #8
+ 80002e0:	af00      	add	r7, sp, #0
+    DTC_Record_t *dtc;
+    DTC_Record_t *readBackDtc;
+
+    dtc = DTC_GetRecord();
+ 80002e2:	f000 f8c1 	bl	8000468 <DTC_GetRecord>
+ 80002e6:	6078      	str	r0, [r7, #4]
+    readBackDtc = DTC_GetReadBackRecord();
+ 80002e8:	f000 f8c8 	bl	800047c <DTC_GetReadBackRecord>
+ 80002ec:	6038      	str	r0, [r7, #0]
+
+    dtc->status = DTC_STATUS_INACTIVE;
+ 80002ee:	687b      	ldr	r3, [r7, #4]
+ 80002f0:	2200      	movs	r2, #0
+ 80002f2:	711a      	strb	r2, [r3, #4]
+    readBackDtc->status = DTC_STATUS_INACTIVE;
+ 80002f4:	683b      	ldr	r3, [r7, #0]
+ 80002f6:	2200      	movs	r2, #0
+ 80002f8:	711a      	strb	r2, [r3, #4]
+
+    /*
+     * Clear된 DTC 상태를 EEPROM에도 반영하기 위해 저장 요청
+     */
+    EEPROM_RequestWrite();
+ 80002fa:	f000 f8c9 	bl	8000490 <EEPROM_RequestWrite>
+
+    memset(txData, 0x00, sizeof(txData));
+ 80002fe:	2208      	movs	r2, #8
+ 8000300:	2100      	movs	r1, #0
+ 8000302:	4806      	ldr	r0, [pc, #24]	@ (800031c <CAN_ClearDTC_UDS+0x40>)
+ 8000304:	f000 fb1f 	bl	8000946 <memset>
+
+    txData[0] = 0x01U;
+ 8000308:	4b04      	ldr	r3, [pc, #16]	@ (800031c <CAN_ClearDTC_UDS+0x40>)
+ 800030a:	2201      	movs	r2, #1
+ 800030c:	701a      	strb	r2, [r3, #0]
+    txData[1] = 0x54U;   /* Positive Response: 0x14 + 0x40 */
+ 800030e:	4b03      	ldr	r3, [pc, #12]	@ (800031c <CAN_ClearDTC_UDS+0x40>)
+ 8000310:	2254      	movs	r2, #84	@ 0x54
+ 8000312:	705a      	strb	r2, [r3, #1]
+    /*
+     * 실제 환경에서는 여기서 CAN 송신:
+     * HAL_CAN_AddTxMessage(...)
+     */
+    (void)txCanId;
+}
+ 8000314:	bf00      	nop
+ 8000316:	3708      	adds	r7, #8
+ 8000318:	46bd      	mov	sp, r7
+ 800031a:	bd80      	pop	{r7, pc}
+ 800031c:	2000002c 	.word	0x2000002c
+
+08000320 <CAN_WriteDTC_UDS>:
+
+static void CAN_WriteDTC_UDS(void)
+{
+ 8000320:	b580      	push	{r7, lr}
+ 8000322:	b082      	sub	sp, #8
+ 8000324:	af00      	add	r7, sp, #0
+
+    /*
+     * 예시:
+     * rxData[2], rxData[3], rxData[4]에 DTC 코드가 들어왔다고 가정
+     */
+    dtcCode = ((uint32_t)rxData[2] << 16)
+ 8000326:	4b0f      	ldr	r3, [pc, #60]	@ (8000364 <CAN_WriteDTC_UDS+0x44>)
+ 8000328:	789b      	ldrb	r3, [r3, #2]
+ 800032a:	041a      	lsls	r2, r3, #16
+            | ((uint32_t)rxData[3] << 8)
+ 800032c:	4b0d      	ldr	r3, [pc, #52]	@ (8000364 <CAN_WriteDTC_UDS+0x44>)
+ 800032e:	78db      	ldrb	r3, [r3, #3]
+ 8000330:	021b      	lsls	r3, r3, #8
+ 8000332:	4313      	orrs	r3, r2
+            | ((uint32_t)rxData[4]);
+ 8000334:	4a0b      	ldr	r2, [pc, #44]	@ (8000364 <CAN_WriteDTC_UDS+0x44>)
+ 8000336:	7912      	ldrb	r2, [r2, #4]
+    dtcCode = ((uint32_t)rxData[2] << 16)
+ 8000338:	4313      	orrs	r3, r2
+ 800033a:	607b      	str	r3, [r7, #4]
+
+    DTC_Create(dtcCode, 0x2EU, 0x00U);
+ 800033c:	2200      	movs	r2, #0
+ 800033e:	212e      	movs	r1, #46	@ 0x2e
+ 8000340:	6878      	ldr	r0, [r7, #4]
+ 8000342:	f000 f875 	bl	8000430 <DTC_Create>
+
+    memset(txData, 0x00, sizeof(txData));
+ 8000346:	2208      	movs	r2, #8
+ 8000348:	2100      	movs	r1, #0
+ 800034a:	4807      	ldr	r0, [pc, #28]	@ (8000368 <CAN_WriteDTC_UDS+0x48>)
+ 800034c:	f000 fafb 	bl	8000946 <memset>
+
+    txData[0] = 0x01U;
+ 8000350:	4b05      	ldr	r3, [pc, #20]	@ (8000368 <CAN_WriteDTC_UDS+0x48>)
+ 8000352:	2201      	movs	r2, #1
+ 8000354:	701a      	strb	r2, [r3, #0]
+    txData[1] = 0x6EU;   /* Positive Response: 0x2E + 0x40 */
+ 8000356:	4b04      	ldr	r3, [pc, #16]	@ (8000368 <CAN_WriteDTC_UDS+0x48>)
+ 8000358:	226e      	movs	r2, #110	@ 0x6e
+ 800035a:	705a      	strb	r2, [r3, #1]
+    /*
+     * 실제 환경에서는 여기서 CAN 송신:
+     * HAL_CAN_AddTxMessage(...)
+     */
+    (void)txCanId;
+}
+ 800035c:	bf00      	nop
+ 800035e:	3708      	adds	r7, #8
+ 8000360:	46bd      	mov	sp, r7
+ 8000362:	bd80      	pop	{r7, pc}
+ 8000364:	20000024 	.word	0x20000024
+ 8000368:	2000002c 	.word	0x2000002c
+
+0800036c <CAN_MockReceiveUDSRead>:
+ * 실제 환경에서는 HAL_CAN_RxFifo0MsgPendingCallback()에서
+ * rxData를 채우고 canRxFlag를 1로 설정한다.
+ */
+
+void CAN_MockReceiveUDSRead(void)
+{
+ 800036c:	b580      	push	{r7, lr}
+ 800036e:	af00      	add	r7, sp, #0
+    memset(rxData, 0x00, sizeof(rxData));
+ 8000370:	2208      	movs	r2, #8
+ 8000372:	2100      	movs	r1, #0
+ 8000374:	4808      	ldr	r0, [pc, #32]	@ (8000398 <CAN_MockReceiveUDSRead+0x2c>)
+ 8000376:	f000 fae6 	bl	8000946 <memset>
+
+    rxData[0] = 0x02U;
+ 800037a:	4b07      	ldr	r3, [pc, #28]	@ (8000398 <CAN_MockReceiveUDSRead+0x2c>)
+ 800037c:	2202      	movs	r2, #2
+ 800037e:	701a      	strb	r2, [r3, #0]
+    rxData[1] = 0x19U;
+ 8000380:	4b05      	ldr	r3, [pc, #20]	@ (8000398 <CAN_MockReceiveUDSRead+0x2c>)
+ 8000382:	2219      	movs	r2, #25
+ 8000384:	705a      	strb	r2, [r3, #1]
+    rxData[2] = 0x02U;
+ 8000386:	4b04      	ldr	r3, [pc, #16]	@ (8000398 <CAN_MockReceiveUDSRead+0x2c>)
+ 8000388:	2202      	movs	r2, #2
+ 800038a:	709a      	strb	r2, [r3, #2]
+
+    canRxFlag = 1U;
+ 800038c:	4b03      	ldr	r3, [pc, #12]	@ (800039c <CAN_MockReceiveUDSRead+0x30>)
+ 800038e:	2201      	movs	r2, #1
+ 8000390:	701a      	strb	r2, [r3, #0]
+}
+ 8000392:	bf00      	nop
+ 8000394:	bd80      	pop	{r7, pc}
+ 8000396:	bf00      	nop
+ 8000398:	20000024 	.word	0x20000024
+ 800039c:	20000020 	.word	0x20000020
+
+080003a0 <CAN_MockReceiveUDSClear>:
+void CAN_MockReceiveUDSClear(void)
+{
+ 80003a0:	b580      	push	{r7, lr}
+ 80003a2:	af00      	add	r7, sp, #0
+    memset(rxData, 0x00, sizeof(rxData));
+ 80003a4:	2208      	movs	r2, #8
+ 80003a6:	2100      	movs	r1, #0
+ 80003a8:	4806      	ldr	r0, [pc, #24]	@ (80003c4 <CAN_MockReceiveUDSClear+0x24>)
+ 80003aa:	f000 facc 	bl	8000946 <memset>
+
+    rxData[0] = 0x01U;
+ 80003ae:	4b05      	ldr	r3, [pc, #20]	@ (80003c4 <CAN_MockReceiveUDSClear+0x24>)
+ 80003b0:	2201      	movs	r2, #1
+ 80003b2:	701a      	strb	r2, [r3, #0]
+    rxData[1] = 0x14U;   /* UDS ClearDiagnosticInformation */
+ 80003b4:	4b03      	ldr	r3, [pc, #12]	@ (80003c4 <CAN_MockReceiveUDSClear+0x24>)
+ 80003b6:	2214      	movs	r2, #20
+ 80003b8:	705a      	strb	r2, [r3, #1]
+
+    canRxFlag = 1U;
+ 80003ba:	4b03      	ldr	r3, [pc, #12]	@ (80003c8 <CAN_MockReceiveUDSClear+0x28>)
+ 80003bc:	2201      	movs	r2, #1
+ 80003be:	701a      	strb	r2, [r3, #0]
+}
+ 80003c0:	bf00      	nop
+ 80003c2:	bd80      	pop	{r7, pc}
+ 80003c4:	20000024 	.word	0x20000024
+ 80003c8:	20000020 	.word	0x20000020
+
+080003cc <CAN_MockReceiveUDSWrite>:
+
+void CAN_MockReceiveUDSWrite(uint32_t dtcCode)
+{
+ 80003cc:	b580      	push	{r7, lr}
+ 80003ce:	b082      	sub	sp, #8
+ 80003d0:	af00      	add	r7, sp, #0
+ 80003d2:	6078      	str	r0, [r7, #4]
+    memset(rxData, 0x00, sizeof(rxData));
+ 80003d4:	2208      	movs	r2, #8
+ 80003d6:	2100      	movs	r1, #0
+ 80003d8:	480e      	ldr	r0, [pc, #56]	@ (8000414 <CAN_MockReceiveUDSWrite+0x48>)
+ 80003da:	f000 fab4 	bl	8000946 <memset>
+
+    rxData[0] = 0x04U;
+ 80003de:	4b0d      	ldr	r3, [pc, #52]	@ (8000414 <CAN_MockReceiveUDSWrite+0x48>)
+ 80003e0:	2204      	movs	r2, #4
+ 80003e2:	701a      	strb	r2, [r3, #0]
+    rxData[1] = 0x2EU;   /* Test purpose Write DTC */
+ 80003e4:	4b0b      	ldr	r3, [pc, #44]	@ (8000414 <CAN_MockReceiveUDSWrite+0x48>)
+ 80003e6:	222e      	movs	r2, #46	@ 0x2e
+ 80003e8:	705a      	strb	r2, [r3, #1]
+    rxData[2] = (uint8_t)((dtcCode >> 16) & 0xFFU);
+ 80003ea:	687b      	ldr	r3, [r7, #4]
+ 80003ec:	0c1b      	lsrs	r3, r3, #16
+ 80003ee:	b2da      	uxtb	r2, r3
+ 80003f0:	4b08      	ldr	r3, [pc, #32]	@ (8000414 <CAN_MockReceiveUDSWrite+0x48>)
+ 80003f2:	709a      	strb	r2, [r3, #2]
+    rxData[3] = (uint8_t)((dtcCode >> 8) & 0xFFU);
+ 80003f4:	687b      	ldr	r3, [r7, #4]
+ 80003f6:	0a1b      	lsrs	r3, r3, #8
+ 80003f8:	b2da      	uxtb	r2, r3
+ 80003fa:	4b06      	ldr	r3, [pc, #24]	@ (8000414 <CAN_MockReceiveUDSWrite+0x48>)
+ 80003fc:	70da      	strb	r2, [r3, #3]
+    rxData[4] = (uint8_t)(dtcCode & 0xFFU);
+ 80003fe:	687b      	ldr	r3, [r7, #4]
+ 8000400:	b2da      	uxtb	r2, r3
+ 8000402:	4b04      	ldr	r3, [pc, #16]	@ (8000414 <CAN_MockReceiveUDSWrite+0x48>)
+ 8000404:	711a      	strb	r2, [r3, #4]
+
+    canRxFlag = 1U;
+ 8000406:	4b04      	ldr	r3, [pc, #16]	@ (8000418 <CAN_MockReceiveUDSWrite+0x4c>)
+ 8000408:	2201      	movs	r2, #1
+ 800040a:	701a      	strb	r2, [r3, #0]
+}
+ 800040c:	bf00      	nop
+ 800040e:	3708      	adds	r7, #8
+ 8000410:	46bd      	mov	sp, r7
+ 8000412:	bd80      	pop	{r7, pc}
+ 8000414:	20000024 	.word	0x20000024
+ 8000418:	20000020 	.word	0x20000020
+
+0800041c <CAN_GetTxData>:
+
+const uint8_t *CAN_GetTxData(void)
+{
+ 800041c:	b480      	push	{r7}
+ 800041e:	af00      	add	r7, sp, #0
+    return txData;
+ 8000420:	4b02      	ldr	r3, [pc, #8]	@ (800042c <CAN_GetTxData+0x10>)
+}
+ 8000422:	4618      	mov	r0, r3
+ 8000424:	46bd      	mov	sp, r7
+ 8000426:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 800042a:	4770      	bx	lr
+ 800042c:	2000002c 	.word	0x2000002c
+
+08000430 <DTC_Create>:
+
+static DTC_Record_t g_dtcRecord = {0};
+static DTC_Record_t g_eepromReadBackDtc = {0};
+
+void DTC_Create(uint32_t dtcCode, uint8_t sourceReg, uint8_t sourceData)
+{
+ 8000430:	b580      	push	{r7, lr}
+ 8000432:	b082      	sub	sp, #8
+ 8000434:	af00      	add	r7, sp, #0
+ 8000436:	6078      	str	r0, [r7, #4]
+ 8000438:	460b      	mov	r3, r1
+ 800043a:	70fb      	strb	r3, [r7, #3]
+ 800043c:	4613      	mov	r3, r2
+ 800043e:	70bb      	strb	r3, [r7, #2]
+    g_dtcRecord.dtcCode = dtcCode;
+ 8000440:	4a08      	ldr	r2, [pc, #32]	@ (8000464 <DTC_Create+0x34>)
+ 8000442:	687b      	ldr	r3, [r7, #4]
+ 8000444:	6013      	str	r3, [r2, #0]
+    g_dtcRecord.status = DTC_STATUS_ACTIVE;
+ 8000446:	4b07      	ldr	r3, [pc, #28]	@ (8000464 <DTC_Create+0x34>)
+ 8000448:	2201      	movs	r2, #1
+ 800044a:	711a      	strb	r2, [r3, #4]
+    g_dtcRecord.sourceReg = sourceReg;
+ 800044c:	4a05      	ldr	r2, [pc, #20]	@ (8000464 <DTC_Create+0x34>)
+ 800044e:	78fb      	ldrb	r3, [r7, #3]
+ 8000450:	7153      	strb	r3, [r2, #5]
+    g_dtcRecord.sourceData = sourceData;
+ 8000452:	4a04      	ldr	r2, [pc, #16]	@ (8000464 <DTC_Create+0x34>)
+ 8000454:	78bb      	ldrb	r3, [r7, #2]
+ 8000456:	7193      	strb	r3, [r2, #6]
+
+    EEPROM_RequestWrite();
+ 8000458:	f000 f81a 	bl	8000490 <EEPROM_RequestWrite>
+}
+ 800045c:	bf00      	nop
+ 800045e:	3708      	adds	r7, #8
+ 8000460:	46bd      	mov	sp, r7
+ 8000462:	bd80      	pop	{r7, pc}
+ 8000464:	20000034 	.word	0x20000034
+
+08000468 <DTC_GetRecord>:
+
+DTC_Record_t *DTC_GetRecord(void)
+{
+ 8000468:	b480      	push	{r7}
+ 800046a:	af00      	add	r7, sp, #0
+    return &g_dtcRecord;
+ 800046c:	4b02      	ldr	r3, [pc, #8]	@ (8000478 <DTC_GetRecord+0x10>)
+}
+ 800046e:	4618      	mov	r0, r3
+ 8000470:	46bd      	mov	sp, r7
+ 8000472:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000476:	4770      	bx	lr
+ 8000478:	20000034 	.word	0x20000034
+
+0800047c <DTC_GetReadBackRecord>:
+
+DTC_Record_t *DTC_GetReadBackRecord(void)
+{
+ 800047c:	b480      	push	{r7}
+ 800047e:	af00      	add	r7, sp, #0
+    return &g_eepromReadBackDtc;
+ 8000480:	4b02      	ldr	r3, [pc, #8]	@ (800048c <DTC_GetReadBackRecord+0x10>)
+}
+ 8000482:	4618      	mov	r0, r3
+ 8000484:	46bd      	mov	sp, r7
+ 8000486:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 800048a:	4770      	bx	lr
+ 800048c:	2000003c 	.word	0x2000003c
+
+08000490 <EEPROM_RequestWrite>:
+/* 내부 함수 선언 */
+static void EEPROM_StartWriteDTC_DMA(void);
+static void EEPROM_StartReadDTC_DMA(void);
+
+void EEPROM_RequestWrite(void)
+{
+ 8000490:	b480      	push	{r7}
+ 8000492:	af00      	add	r7, sp, #0
+    eepromWriteRequest = 1U;
+ 8000494:	4b03      	ldr	r3, [pc, #12]	@ (80004a4 <EEPROM_RequestWrite+0x14>)
+ 8000496:	2201      	movs	r2, #1
+ 8000498:	701a      	strb	r2, [r3, #0]
+}
+ 800049a:	bf00      	nop
+ 800049c:	46bd      	mov	sp, r7
+ 800049e:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80004a2:	4770      	bx	lr
+ 80004a4:	20000043 	.word	0x20000043
+
+080004a8 <EEPROM_Process>:
+
+void EEPROM_Process(void)
+{
+ 80004a8:	b580      	push	{r7, lr}
+ 80004aa:	af00      	add	r7, sp, #0
+    if ((eepromWriteRequest == 1U) && (eepromSpiBusy == 0U))
+ 80004ac:	4b0f      	ldr	r3, [pc, #60]	@ (80004ec <EEPROM_Process+0x44>)
+ 80004ae:	781b      	ldrb	r3, [r3, #0]
+ 80004b0:	b2db      	uxtb	r3, r3
+ 80004b2:	2b01      	cmp	r3, #1
+ 80004b4:	d109      	bne.n	80004ca <EEPROM_Process+0x22>
+ 80004b6:	4b0e      	ldr	r3, [pc, #56]	@ (80004f0 <EEPROM_Process+0x48>)
+ 80004b8:	781b      	ldrb	r3, [r3, #0]
+ 80004ba:	b2db      	uxtb	r3, r3
+ 80004bc:	2b00      	cmp	r3, #0
+ 80004be:	d104      	bne.n	80004ca <EEPROM_Process+0x22>
+    {
+        eepromWriteRequest = 0U;
+ 80004c0:	4b0a      	ldr	r3, [pc, #40]	@ (80004ec <EEPROM_Process+0x44>)
+ 80004c2:	2200      	movs	r2, #0
+ 80004c4:	701a      	strb	r2, [r3, #0]
+        EEPROM_StartWriteDTC_DMA();
+ 80004c6:	f000 f817 	bl	80004f8 <EEPROM_StartWriteDTC_DMA>
+    }
+
+    if ((eepromReadRequest == 1U) && (eepromSpiBusy == 0U))
+ 80004ca:	4b0a      	ldr	r3, [pc, #40]	@ (80004f4 <EEPROM_Process+0x4c>)
+ 80004cc:	781b      	ldrb	r3, [r3, #0]
+ 80004ce:	b2db      	uxtb	r3, r3
+ 80004d0:	2b01      	cmp	r3, #1
+ 80004d2:	d109      	bne.n	80004e8 <EEPROM_Process+0x40>
+ 80004d4:	4b06      	ldr	r3, [pc, #24]	@ (80004f0 <EEPROM_Process+0x48>)
+ 80004d6:	781b      	ldrb	r3, [r3, #0]
+ 80004d8:	b2db      	uxtb	r3, r3
+ 80004da:	2b00      	cmp	r3, #0
+ 80004dc:	d104      	bne.n	80004e8 <EEPROM_Process+0x40>
+    {
+        eepromReadRequest = 0U;
+ 80004de:	4b05      	ldr	r3, [pc, #20]	@ (80004f4 <EEPROM_Process+0x4c>)
+ 80004e0:	2200      	movs	r2, #0
+ 80004e2:	701a      	strb	r2, [r3, #0]
+        EEPROM_StartReadDTC_DMA();
+ 80004e4:	f000 f82a 	bl	800053c <EEPROM_StartReadDTC_DMA>
+    }
+}
+ 80004e8:	bf00      	nop
+ 80004ea:	bd80      	pop	{r7, pc}
+ 80004ec:	20000043 	.word	0x20000043
+ 80004f0:	20000045 	.word	0x20000045
+ 80004f4:	20000044 	.word	0x20000044
+
+080004f8 <EEPROM_StartWriteDTC_DMA>:
+ * 2. WRITE 명령 + EEPROM 주소 전송
+ * 3. DTC_Record_t 데이터 SPI DMA 전송
+ * 4. SPI Tx Complete Callback에서 완료 처리
+ */
+static void EEPROM_StartWriteDTC_DMA(void)
+{
+ 80004f8:	b580      	push	{r7, lr}
+ 80004fa:	b082      	sub	sp, #8
+ 80004fc:	af00      	add	r7, sp, #0
+    DTC_Record_t *dtc = DTC_GetRecord();
+ 80004fe:	f7ff ffb3 	bl	8000468 <DTC_GetRecord>
+ 8000502:	6078      	str	r0, [r7, #4]
+
+    eepromSpiBusy = 1U;
+ 8000504:	4b0a      	ldr	r3, [pc, #40]	@ (8000530 <EEPROM_StartWriteDTC_DMA+0x38>)
+ 8000506:	2201      	movs	r2, #1
+ 8000508:	701a      	strb	r2, [r3, #0]
+
+    memcpy(&eepromMockMemory, dtc, sizeof(DTC_Record_t));
+ 800050a:	4b0a      	ldr	r3, [pc, #40]	@ (8000534 <EEPROM_StartWriteDTC_DMA+0x3c>)
+ 800050c:	687a      	ldr	r2, [r7, #4]
+ 800050e:	6810      	ldr	r0, [r2, #0]
+ 8000510:	6018      	str	r0, [r3, #0]
+ 8000512:	8891      	ldrh	r1, [r2, #4]
+ 8000514:	7992      	ldrb	r2, [r2, #6]
+ 8000516:	8099      	strh	r1, [r3, #4]
+ 8000518:	719a      	strb	r2, [r3, #6]
+
+    /*
+     * SPI DMA Write 완료 Interrupt가 발생했다고 가정한다.
+     */
+    eepromSpiBusy = 0U;
+ 800051a:	4b05      	ldr	r3, [pc, #20]	@ (8000530 <EEPROM_StartWriteDTC_DMA+0x38>)
+ 800051c:	2200      	movs	r2, #0
+ 800051e:	701a      	strb	r2, [r3, #0]
+    eepromReadRequest = 1U;
+ 8000520:	4b05      	ldr	r3, [pc, #20]	@ (8000538 <EEPROM_StartWriteDTC_DMA+0x40>)
+ 8000522:	2201      	movs	r2, #1
+ 8000524:	701a      	strb	r2, [r3, #0]
+}
+ 8000526:	bf00      	nop
+ 8000528:	3708      	adds	r7, #8
+ 800052a:	46bd      	mov	sp, r7
+ 800052c:	bd80      	pop	{r7, pc}
+ 800052e:	bf00      	nop
+ 8000530:	20000045 	.word	0x20000045
+ 8000534:	20000048 	.word	0x20000048
+ 8000538:	20000044 	.word	0x20000044
+
+0800053c <EEPROM_StartReadDTC_DMA>:
+ *
+ * 현재는 Mock 메모리에 저장된 값을 ReadBack Record로 복사한다.
+ * 실제 환경에서는 HAL_SPI_TransmitReceive_DMA()로 구현 가능하다.
+ */
+static void EEPROM_StartReadDTC_DMA(void)
+{
+ 800053c:	b580      	push	{r7, lr}
+ 800053e:	b082      	sub	sp, #8
+ 8000540:	af00      	add	r7, sp, #0
+    DTC_Record_t *readBackDtc = DTC_GetReadBackRecord();
+ 8000542:	f7ff ff9b 	bl	800047c <DTC_GetReadBackRecord>
+ 8000546:	6078      	str	r0, [r7, #4]
+
+    eepromSpiBusy = 1U;
+ 8000548:	4b08      	ldr	r3, [pc, #32]	@ (800056c <EEPROM_StartReadDTC_DMA+0x30>)
+ 800054a:	2201      	movs	r2, #1
+ 800054c:	701a      	strb	r2, [r3, #0]
+
+    memcpy(readBackDtc, &eepromMockMemory, sizeof(DTC_Record_t));
+ 800054e:	687b      	ldr	r3, [r7, #4]
+ 8000550:	4a07      	ldr	r2, [pc, #28]	@ (8000570 <EEPROM_StartReadDTC_DMA+0x34>)
+ 8000552:	6810      	ldr	r0, [r2, #0]
+ 8000554:	6018      	str	r0, [r3, #0]
+ 8000556:	8891      	ldrh	r1, [r2, #4]
+ 8000558:	7992      	ldrb	r2, [r2, #6]
+ 800055a:	8099      	strh	r1, [r3, #4]
+ 800055c:	719a      	strb	r2, [r3, #6]
+
+    /*
+     * SPI DMA Read 완료 Interrupt가 발생했다고 가정한다.
+     */
+    eepromSpiBusy = 0U;
+ 800055e:	4b03      	ldr	r3, [pc, #12]	@ (800056c <EEPROM_StartReadDTC_DMA+0x30>)
+ 8000560:	2200      	movs	r2, #0
+ 8000562:	701a      	strb	r2, [r3, #0]
+}
+ 8000564:	bf00      	nop
+ 8000566:	3708      	adds	r7, #8
+ 8000568:	46bd      	mov	sp, r7
+ 800056a:	bd80      	pop	{r7, pc}
+ 800056c:	20000045 	.word	0x20000045
+ 8000570:	20000048 	.word	0x20000048
+
+08000574 <delay>:
+#include "testcase.h"
+
+#define TESTCASE 1
+
+void delay(volatile uint32_t time)
+{
+ 8000574:	b480      	push	{r7}
+ 8000576:	b083      	sub	sp, #12
+ 8000578:	af00      	add	r7, sp, #0
+ 800057a:	6078      	str	r0, [r7, #4]
+    while (time--)
+ 800057c:	bf00      	nop
+ 800057e:	687b      	ldr	r3, [r7, #4]
+ 8000580:	1e5a      	subs	r2, r3, #1
+ 8000582:	607a      	str	r2, [r7, #4]
+ 8000584:	2b00      	cmp	r3, #0
+ 8000586:	d1fa      	bne.n	800057e <delay+0xa>
+    {
+    }
+}
+ 8000588:	bf00      	nop
+ 800058a:	bf00      	nop
+ 800058c:	370c      	adds	r7, #12
+ 800058e:	46bd      	mov	sp, r7
+ 8000590:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000594:	4770      	bx	lr
+
+08000596 <main>:
+
+int main(void)
+{
+ 8000596:	b580      	push	{r7, lr}
+ 8000598:	af00      	add	r7, sp, #0
+#if TESTCASE
+    Run_TestCases();
+ 800059a:	f000 f8b2 	bl	8000702 <Run_TestCases>
+#endif
+
+    while (1)
+    {
+        PMIC_Process();       // I2C DMA Interrupt
+ 800059e:	f000 f80d 	bl	80005bc <PMIC_Process>
+        EEPROM_Process();     // SPI DMA Interrupt
+ 80005a2:	f7ff ff81 	bl	80004a8 <EEPROM_Process>
+        CAN_Process();        // CAN Interrupt
+ 80005a6:	f7ff fe2d 	bl	8000204 <CAN_Process>
+        UART_Process();       // UART Polling
+ 80005aa:	f000 f993 	bl	80008d4 <UART_Process>
+
+        delay(1000);
+ 80005ae:	f44f 707a 	mov.w	r0, #1000	@ 0x3e8
+ 80005b2:	f7ff ffdf 	bl	8000574 <delay>
+        PMIC_Process();       // I2C DMA Interrupt
+ 80005b6:	bf00      	nop
+ 80005b8:	e7f1      	b.n	800059e <main+0x8>
+	...
+
+080005bc <PMIC_Process>:
+ * 2. Register 0x07 읽기, UV/OV 확인
+ * 3. Register 0x08 읽기, OC 확인
+ * 4. Fault 발생 시 DTC 생성 요청
+ */
+void PMIC_Process(void)
+{
+ 80005bc:	b580      	push	{r7, lr}
+ 80005be:	af00      	add	r7, sp, #0
+     * PMIC 전압 레벨을 I2C를 통해 변경
+     *
+     * 현재는 하드웨어가 없으므로 Mock 함수로 표현한다.
+     * 실제 구현 시 I2C Write DMA로 VOUT Register에 값을 써야 한다.
+     */
+    if (pmicVoltageSetRequest == 1U)
+ 80005c0:	4b23      	ldr	r3, [pc, #140]	@ (8000650 <PMIC_Process+0x94>)
+ 80005c2:	781b      	ldrb	r3, [r3, #0]
+ 80005c4:	b2db      	uxtb	r3, r3
+ 80005c6:	2b01      	cmp	r3, #1
+ 80005c8:	d106      	bne.n	80005d8 <PMIC_Process+0x1c>
+    {
+        PMIC_SetBuckVoltage_Mock(1200U);   /* Buck A 1.2V 설정 예시 */
+ 80005ca:	f44f 6096 	mov.w	r0, #1200	@ 0x4b0
+ 80005ce:	f000 f88d 	bl	80006ec <PMIC_SetBuckVoltage_Mock>
+        pmicVoltageSetRequest = 0U;
+ 80005d2:	4b1f      	ldr	r3, [pc, #124]	@ (8000650 <PMIC_Process+0x94>)
+ 80005d4:	2200      	movs	r2, #0
+ 80005d6:	701a      	strb	r2, [r3, #0]
+
+    /*
+     * Register 0x07 읽기 완료 처리
+     * 0x07: BUCKx_UV / BUCKx_OV
+     */
+    if (pmicReg07ReadDone == 1U)
+ 80005d8:	4b1e      	ldr	r3, [pc, #120]	@ (8000654 <PMIC_Process+0x98>)
+ 80005da:	781b      	ldrb	r3, [r3, #0]
+ 80005dc:	b2db      	uxtb	r3, r3
+ 80005de:	2b01      	cmp	r3, #1
+ 80005e0:	d114      	bne.n	800060c <PMIC_Process+0x50>
+    {
+        pmicReg07ReadDone = 0U;
+ 80005e2:	4b1c      	ldr	r3, [pc, #112]	@ (8000654 <PMIC_Process+0x98>)
+ 80005e4:	2200      	movs	r2, #0
+ 80005e6:	701a      	strb	r2, [r3, #0]
+
+        if (pmicReg07Data.bits.buckA_uv == 1U)
+ 80005e8:	4b1b      	ldr	r3, [pc, #108]	@ (8000658 <PMIC_Process+0x9c>)
+ 80005ea:	781b      	ldrb	r3, [r3, #0]
+ 80005ec:	f023 037f 	bic.w	r3, r3, #127	@ 0x7f
+ 80005f0:	b2db      	uxtb	r3, r3
+ 80005f2:	2b00      	cmp	r3, #0
+ 80005f4:	d006      	beq.n	8000604 <PMIC_Process+0x48>
+        {
+            DTC_Create(DTC_BRAKE_UV_FAULT,
+ 80005f6:	4b18      	ldr	r3, [pc, #96]	@ (8000658 <PMIC_Process+0x9c>)
+ 80005f8:	781b      	ldrb	r3, [r3, #0]
+ 80005fa:	461a      	mov	r2, r3
+ 80005fc:	2107      	movs	r1, #7
+ 80005fe:	4817      	ldr	r0, [pc, #92]	@ (800065c <PMIC_Process+0xa0>)
+ 8000600:	f7ff ff16 	bl	8000430 <DTC_Create>
+        }
+
+        /*
+         * Reg 0x07 확인 후 Reg 0x08 확인
+         */
+        PMIC_StartI2CRead_DMA(MP5475_REG_OC_STATUS);
+ 8000604:	2008      	movs	r0, #8
+ 8000606:	f000 f833 	bl	8000670 <PMIC_StartI2CRead_DMA>
+
+        return;
+ 800060a:	e020      	b.n	800064e <PMIC_Process+0x92>
+
+    /*
+     * Register 0x08 읽기 완료 처리
+     * 0x08: BUCKx_OC / BUCKx_OC_WARNING
+     */
+    if (pmicReg08ReadDone == 1U)
+ 800060c:	4b14      	ldr	r3, [pc, #80]	@ (8000660 <PMIC_Process+0xa4>)
+ 800060e:	781b      	ldrb	r3, [r3, #0]
+ 8000610:	b2db      	uxtb	r3, r3
+ 8000612:	2b01      	cmp	r3, #1
+ 8000614:	d111      	bne.n	800063a <PMIC_Process+0x7e>
+    {
+        pmicReg08ReadDone = 0U;
+ 8000616:	4b12      	ldr	r3, [pc, #72]	@ (8000660 <PMIC_Process+0xa4>)
+ 8000618:	2200      	movs	r2, #0
+ 800061a:	701a      	strb	r2, [r3, #0]
+
+        if (pmicReg08Data.bits.buckB_oc == 1U)
+ 800061c:	4b11      	ldr	r3, [pc, #68]	@ (8000664 <PMIC_Process+0xa8>)
+ 800061e:	781b      	ldrb	r3, [r3, #0]
+ 8000620:	f003 0340 	and.w	r3, r3, #64	@ 0x40
+ 8000624:	b2db      	uxtb	r3, r3
+ 8000626:	2b00      	cmp	r3, #0
+ 8000628:	d010      	beq.n	800064c <PMIC_Process+0x90>
+        {
+            DTC_Create(DTC_BRAKE_OC_FAULT,
+ 800062a:	4b0e      	ldr	r3, [pc, #56]	@ (8000664 <PMIC_Process+0xa8>)
+ 800062c:	781b      	ldrb	r3, [r3, #0]
+ 800062e:	461a      	mov	r2, r3
+ 8000630:	2108      	movs	r1, #8
+ 8000632:	480d      	ldr	r0, [pc, #52]	@ (8000668 <PMIC_Process+0xac>)
+ 8000634:	f7ff fefc 	bl	8000430 <DTC_Create>
+                       MP5475_REG_OC_STATUS,
+                       pmicReg08Data.data);
+        }
+
+        return;
+ 8000638:	e008      	b.n	800064c <PMIC_Process+0x90>
+
+    /*
+     * I2C DMA Read 시작
+     * 실제 환경에서는 여기서 PMIC Register 0x07을 I2C DMA로 읽는다.
+     */
+    if (pmicI2cBusy == 0U)
+ 800063a:	4b0c      	ldr	r3, [pc, #48]	@ (800066c <PMIC_Process+0xb0>)
+ 800063c:	781b      	ldrb	r3, [r3, #0]
+ 800063e:	b2db      	uxtb	r3, r3
+ 8000640:	2b00      	cmp	r3, #0
+ 8000642:	d104      	bne.n	800064e <PMIC_Process+0x92>
+    {
+        PMIC_StartI2CRead_DMA(MP5475_REG_UV_OV_STATUS);
+ 8000644:	2007      	movs	r0, #7
+ 8000646:	f000 f813 	bl	8000670 <PMIC_StartI2CRead_DMA>
+ 800064a:	e000      	b.n	800064e <PMIC_Process+0x92>
+        return;
+ 800064c:	bf00      	nop
+    }
+}
+ 800064e:	bd80      	pop	{r7, pc}
+ 8000650:	20000000 	.word	0x20000000
+ 8000654:	20000056 	.word	0x20000056
+ 8000658:	20000050 	.word	0x20000050
+ 800065c:	00c12345 	.word	0x00c12345
+ 8000660:	20000057 	.word	0x20000057
+ 8000664:	20000054 	.word	0x20000054
+ 8000668:	00c12445 	.word	0x00c12445
+ 800066c:	20000055 	.word	0x20000055
+
+08000670 <PMIC_StartI2CRead_DMA>:
+ * );
+ *
+ * 현재는 빌드용 Mock 처리.
+ */
+static void PMIC_StartI2CRead_DMA(uint8_t regAddr)
+{
+ 8000670:	b480      	push	{r7}
+ 8000672:	b083      	sub	sp, #12
+ 8000674:	af00      	add	r7, sp, #0
+ 8000676:	4603      	mov	r3, r0
+ 8000678:	71fb      	strb	r3, [r7, #7]
+    pmicI2cBusy = 1U;
+ 800067a:	4b16      	ldr	r3, [pc, #88]	@ (80006d4 <PMIC_StartI2CRead_DMA+0x64>)
+ 800067c:	2201      	movs	r2, #1
+ 800067e:	701a      	strb	r2, [r3, #0]
+
+    if (regAddr == MP5475_REG_UV_OV_STATUS)
+ 8000680:	79fb      	ldrb	r3, [r7, #7]
+ 8000682:	2b07      	cmp	r3, #7
+ 8000684:	d10c      	bne.n	80006a0 <PMIC_StartI2CRead_DMA+0x30>
+    {
+        pmicReadStep = 7U;
+ 8000686:	4b14      	ldr	r3, [pc, #80]	@ (80006d8 <PMIC_StartI2CRead_DMA+0x68>)
+ 8000688:	2207      	movs	r2, #7
+ 800068a:	701a      	strb	r2, [r3, #0]
+        /*
+         * Mock data
+         * 0x00: Fault 없음
+         * 0x80: BUCKA_UV 발생
+         */
+        pmicReg07Data.data = 0x00U;
+ 800068c:	4b13      	ldr	r3, [pc, #76]	@ (80006dc <PMIC_StartI2CRead_DMA+0x6c>)
+ 800068e:	2200      	movs	r2, #0
+ 8000690:	701a      	strb	r2, [r3, #0]
+
+        /*
+         * DMA 수신 완료 Interrupt가 발생했다고 가정
+         */
+        pmicI2cBusy = 0U;
+ 8000692:	4b10      	ldr	r3, [pc, #64]	@ (80006d4 <PMIC_StartI2CRead_DMA+0x64>)
+ 8000694:	2200      	movs	r2, #0
+ 8000696:	701a      	strb	r2, [r3, #0]
+        pmicReg07ReadDone = 1U;
+ 8000698:	4b11      	ldr	r3, [pc, #68]	@ (80006e0 <PMIC_StartI2CRead_DMA+0x70>)
+ 800069a:	2201      	movs	r2, #1
+ 800069c:	701a      	strb	r2, [r3, #0]
+    }
+    else
+    {
+        pmicI2cBusy = 0U;
+    }
+}
+ 800069e:	e012      	b.n	80006c6 <PMIC_StartI2CRead_DMA+0x56>
+    else if (regAddr == MP5475_REG_OC_STATUS)
+ 80006a0:	79fb      	ldrb	r3, [r7, #7]
+ 80006a2:	2b08      	cmp	r3, #8
+ 80006a4:	d10c      	bne.n	80006c0 <PMIC_StartI2CRead_DMA+0x50>
+        pmicReadStep = 8U;
+ 80006a6:	4b0c      	ldr	r3, [pc, #48]	@ (80006d8 <PMIC_StartI2CRead_DMA+0x68>)
+ 80006a8:	2208      	movs	r2, #8
+ 80006aa:	701a      	strb	r2, [r3, #0]
+        pmicReg08Data.data = 0x00U;
+ 80006ac:	4b0d      	ldr	r3, [pc, #52]	@ (80006e4 <PMIC_StartI2CRead_DMA+0x74>)
+ 80006ae:	2200      	movs	r2, #0
+ 80006b0:	701a      	strb	r2, [r3, #0]
+        pmicI2cBusy = 0U;
+ 80006b2:	4b08      	ldr	r3, [pc, #32]	@ (80006d4 <PMIC_StartI2CRead_DMA+0x64>)
+ 80006b4:	2200      	movs	r2, #0
+ 80006b6:	701a      	strb	r2, [r3, #0]
+        pmicReg08ReadDone = 1U;
+ 80006b8:	4b0b      	ldr	r3, [pc, #44]	@ (80006e8 <PMIC_StartI2CRead_DMA+0x78>)
+ 80006ba:	2201      	movs	r2, #1
+ 80006bc:	701a      	strb	r2, [r3, #0]
+}
+ 80006be:	e002      	b.n	80006c6 <PMIC_StartI2CRead_DMA+0x56>
+        pmicI2cBusy = 0U;
+ 80006c0:	4b04      	ldr	r3, [pc, #16]	@ (80006d4 <PMIC_StartI2CRead_DMA+0x64>)
+ 80006c2:	2200      	movs	r2, #0
+ 80006c4:	701a      	strb	r2, [r3, #0]
+}
+ 80006c6:	bf00      	nop
+ 80006c8:	370c      	adds	r7, #12
+ 80006ca:	46bd      	mov	sp, r7
+ 80006cc:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80006d0:	4770      	bx	lr
+ 80006d2:	bf00      	nop
+ 80006d4:	20000055 	.word	0x20000055
+ 80006d8:	20000058 	.word	0x20000058
+ 80006dc:	20000050 	.word	0x20000050
+ 80006e0:	20000056 	.word	0x20000056
+ 80006e4:	20000054 	.word	0x20000054
+ 80006e8:	20000057 	.word	0x20000057
+
+080006ec <PMIC_SetBuckVoltage_Mock>:
+ * PMIC 전압 레벨 변경 위치를 표현한다.
+ *
+ * 실제 구현에서는 MP5475의 VOUT Register에 I2C Write DMA로 값을 쓴다.
+ */
+static void PMIC_SetBuckVoltage_Mock(uint16_t target_mV)
+{
+ 80006ec:	b480      	push	{r7}
+ 80006ee:	b083      	sub	sp, #12
+ 80006f0:	af00      	add	r7, sp, #0
+ 80006f2:	4603      	mov	r3, r0
+ 80006f4:	80fb      	strh	r3, [r7, #6]
+     * - MP5475_REG_VOUTA_HIGH
+     * - MP5475_REG_VOUTA_LOW
+     * 에 I2C DMA Write 수행
+     */
+    (void)target_mV;
+}
+ 80006f6:	bf00      	nop
+ 80006f8:	370c      	adds	r7, #12
+ 80006fa:	46bd      	mov	sp, r7
+ 80006fc:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000700:	4770      	bx	lr
+
+08000702 <Run_TestCases>:
+static void TC_WB_02_Reg08_BuckB_OC(void);
+static void TC_BB_01_Fault_DTC_Read(void);
+static void TC_BB_02_DTC_Write_Clear(void);
+
+void Run_TestCases(void)
+{
+ 8000702:	b580      	push	{r7, lr}
+ 8000704:	af00      	add	r7, sp, #0
+    TC_WB_01_Reg07_BuckA_UV();
+ 8000706:	f000 f809 	bl	800071c <TC_WB_01_Reg07_BuckA_UV>
+    TC_WB_02_Reg08_BuckB_OC();
+ 800070a:	f000 f835 	bl	8000778 <TC_WB_02_Reg08_BuckB_OC>
+
+    TC_BB_01_Fault_DTC_Read();
+ 800070e:	f000 f861 	bl	80007d4 <TC_BB_01_Fault_DTC_Read>
+    TC_BB_02_DTC_Write_Clear();
+ 8000712:	f000 f893 	bl	800083c <TC_BB_02_DTC_Write_Clear>
+}
+ 8000716:	bf00      	nop
+ 8000718:	bd80      	pop	{r7, pc}
+	...
+
+0800071c <TC_WB_01_Reg07_BuckA_UV>:
+ *
+ * 예상 결과:
+ * buckA_uv bit가 1로 해석되어야 한다.
+ */
+static void TC_WB_01_Reg07_BuckA_UV(void)
+{
+ 800071c:	b480      	push	{r7}
+ 800071e:	b083      	sub	sp, #12
+ 8000720:	af00      	add	r7, sp, #0
+    MP5475_Reg07Data_t reg07;
+
+    reg07.data = 0b10000000U;
+ 8000722:	2380      	movs	r3, #128	@ 0x80
+ 8000724:	713b      	strb	r3, [r7, #4]
+
+    if ((reg07.bits.buckA_uv == 1U) &&
+ 8000726:	793b      	ldrb	r3, [r7, #4]
+ 8000728:	f023 037f 	bic.w	r3, r3, #127	@ 0x7f
+ 800072c:	b2db      	uxtb	r3, r3
+ 800072e:	2b00      	cmp	r3, #0
+ 8000730:	d015      	beq.n	800075e <TC_WB_01_Reg07_BuckA_UV+0x42>
+        (reg07.bits.buckB_uv == 0U) &&
+ 8000732:	793b      	ldrb	r3, [r7, #4]
+ 8000734:	f003 0340 	and.w	r3, r3, #64	@ 0x40
+ 8000738:	b2db      	uxtb	r3, r3
+    if ((reg07.bits.buckA_uv == 1U) &&
+ 800073a:	2b00      	cmp	r3, #0
+ 800073c:	d10f      	bne.n	800075e <TC_WB_01_Reg07_BuckA_UV+0x42>
+        (reg07.bits.buckC_uv == 0U) &&
+ 800073e:	793b      	ldrb	r3, [r7, #4]
+ 8000740:	f003 0320 	and.w	r3, r3, #32
+ 8000744:	b2db      	uxtb	r3, r3
+        (reg07.bits.buckB_uv == 0U) &&
+ 8000746:	2b00      	cmp	r3, #0
+ 8000748:	d109      	bne.n	800075e <TC_WB_01_Reg07_BuckA_UV+0x42>
+        (reg07.bits.buckD_uv == 0U))
+ 800074a:	793b      	ldrb	r3, [r7, #4]
+ 800074c:	f003 0310 	and.w	r3, r3, #16
+ 8000750:	b2db      	uxtb	r3, r3
+        (reg07.bits.buckC_uv == 0U) &&
+ 8000752:	2b00      	cmp	r3, #0
+ 8000754:	d103      	bne.n	800075e <TC_WB_01_Reg07_BuckA_UV+0x42>
+    {
+        wb01_result = 1U;
+ 8000756:	4b07      	ldr	r3, [pc, #28]	@ (8000774 <TC_WB_01_Reg07_BuckA_UV+0x58>)
+ 8000758:	2201      	movs	r2, #1
+ 800075a:	701a      	strb	r2, [r3, #0]
+ 800075c:	e003      	b.n	8000766 <TC_WB_01_Reg07_BuckA_UV+0x4a>
+    }
+    else
+    {
+        wb01_result = 0U;
+ 800075e:	4b05      	ldr	r3, [pc, #20]	@ (8000774 <TC_WB_01_Reg07_BuckA_UV+0x58>)
+ 8000760:	2200      	movs	r2, #0
+ 8000762:	701a      	strb	r2, [r3, #0]
+    }
+}
+ 8000764:	bf00      	nop
+ 8000766:	bf00      	nop
+ 8000768:	370c      	adds	r7, #12
+ 800076a:	46bd      	mov	sp, r7
+ 800076c:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 8000770:	4770      	bx	lr
+ 8000772:	bf00      	nop
+ 8000774:	20000059 	.word	0x20000059
+
+08000778 <TC_WB_02_Reg08_BuckB_OC>:
+ *
+ * 예상 결과:
+ * buckB_oc bit가 1로 해석되어야 한다.
+ */
+static void TC_WB_02_Reg08_BuckB_OC(void)
+{
+ 8000778:	b480      	push	{r7}
+ 800077a:	b083      	sub	sp, #12
+ 800077c:	af00      	add	r7, sp, #0
+    MP5475_Reg08Data_t reg08;
+
+    reg08.data = 0b01000000U;
+ 800077e:	2340      	movs	r3, #64	@ 0x40
+ 8000780:	713b      	strb	r3, [r7, #4]
+
+    if ((reg08.bits.buckB_oc == 1U) &&
+ 8000782:	793b      	ldrb	r3, [r7, #4]
+ 8000784:	f003 0340 	and.w	r3, r3, #64	@ 0x40
+ 8000788:	b2db      	uxtb	r3, r3
+ 800078a:	2b00      	cmp	r3, #0
+ 800078c:	d015      	beq.n	80007ba <TC_WB_02_Reg08_BuckB_OC+0x42>
+        (reg08.bits.buckA_oc == 0U) &&
+ 800078e:	793b      	ldrb	r3, [r7, #4]
+ 8000790:	f023 037f 	bic.w	r3, r3, #127	@ 0x7f
+ 8000794:	b2db      	uxtb	r3, r3
+    if ((reg08.bits.buckB_oc == 1U) &&
+ 8000796:	2b00      	cmp	r3, #0
+ 8000798:	d10f      	bne.n	80007ba <TC_WB_02_Reg08_BuckB_OC+0x42>
+        (reg08.bits.buckC_oc == 0U) &&
+ 800079a:	793b      	ldrb	r3, [r7, #4]
+ 800079c:	f003 0320 	and.w	r3, r3, #32
+ 80007a0:	b2db      	uxtb	r3, r3
+        (reg08.bits.buckA_oc == 0U) &&
+ 80007a2:	2b00      	cmp	r3, #0
+ 80007a4:	d109      	bne.n	80007ba <TC_WB_02_Reg08_BuckB_OC+0x42>
+        (reg08.bits.buckD_oc == 0U))
+ 80007a6:	793b      	ldrb	r3, [r7, #4]
+ 80007a8:	f003 0310 	and.w	r3, r3, #16
+ 80007ac:	b2db      	uxtb	r3, r3
+        (reg08.bits.buckC_oc == 0U) &&
+ 80007ae:	2b00      	cmp	r3, #0
+ 80007b0:	d103      	bne.n	80007ba <TC_WB_02_Reg08_BuckB_OC+0x42>
+    {
+        wb02_result = 1U;
+ 80007b2:	4b07      	ldr	r3, [pc, #28]	@ (80007d0 <TC_WB_02_Reg08_BuckB_OC+0x58>)
+ 80007b4:	2201      	movs	r2, #1
+ 80007b6:	701a      	strb	r2, [r3, #0]
+ 80007b8:	e003      	b.n	80007c2 <TC_WB_02_Reg08_BuckB_OC+0x4a>
+    }
+    else
+    {
+        wb02_result = 0U;
+ 80007ba:	4b05      	ldr	r3, [pc, #20]	@ (80007d0 <TC_WB_02_Reg08_BuckB_OC+0x58>)
+ 80007bc:	2200      	movs	r2, #0
+ 80007be:	701a      	strb	r2, [r3, #0]
+    }
+}
+ 80007c0:	bf00      	nop
+ 80007c2:	bf00      	nop
+ 80007c4:	370c      	adds	r7, #12
+ 80007c6:	46bd      	mov	sp, r7
+ 80007c8:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80007cc:	4770      	bx	lr
+ 80007ce:	bf00      	nop
+ 80007d0:	2000005a 	.word	0x2000005a
+
+080007d4 <TC_BB_01_Fault_DTC_Read>:
+ *
+ * 예상 결과:
+ * DTC가 active 상태가 되고, UDS Read 요청 시 0x59 응답이 생성된다.
+ */
+static void TC_BB_01_Fault_DTC_Read(void)
+{
+ 80007d4:	b580      	push	{r7, lr}
+ 80007d6:	b082      	sub	sp, #8
+ 80007d8:	af00      	add	r7, sp, #0
+    DTC_Record_t *readBackDtc;
+    const uint8_t *tx;
+
+    DTC_Create(DTC_BRAKE_UV_FAULT, MP5475_REG_UV_OV_STATUS, 0x80U);
+ 80007da:	2280      	movs	r2, #128	@ 0x80
+ 80007dc:	2107      	movs	r1, #7
+ 80007de:	4815      	ldr	r0, [pc, #84]	@ (8000834 <TC_BB_01_Fault_DTC_Read+0x60>)
+ 80007e0:	f7ff fe26 	bl	8000430 <DTC_Create>
+     * Write 요청 처리
+     *
+     * EEPROM_Process 2회:
+     * Read 요청 처리
+     */
+    EEPROM_Process();
+ 80007e4:	f7ff fe60 	bl	80004a8 <EEPROM_Process>
+    EEPROM_Process();
+ 80007e8:	f7ff fe5e 	bl	80004a8 <EEPROM_Process>
+
+    readBackDtc = DTC_GetReadBackRecord();
+ 80007ec:	f7ff fe46 	bl	800047c <DTC_GetReadBackRecord>
+ 80007f0:	6078      	str	r0, [r7, #4]
+
+    CAN_MockReceiveUDSRead();
+ 80007f2:	f7ff fdbb 	bl	800036c <CAN_MockReceiveUDSRead>
+    CAN_Process();
+ 80007f6:	f7ff fd05 	bl	8000204 <CAN_Process>
+
+    tx = CAN_GetTxData();
+ 80007fa:	f7ff fe0f 	bl	800041c <CAN_GetTxData>
+ 80007fe:	6038      	str	r0, [r7, #0]
+
+    if ((readBackDtc->status == DTC_STATUS_ACTIVE) &&
+ 8000800:	687b      	ldr	r3, [r7, #4]
+ 8000802:	791b      	ldrb	r3, [r3, #4]
+ 8000804:	2b01      	cmp	r3, #1
+ 8000806:	d10d      	bne.n	8000824 <TC_BB_01_Fault_DTC_Read+0x50>
+        (readBackDtc->dtcCode == DTC_BRAKE_UV_FAULT) &&
+ 8000808:	687b      	ldr	r3, [r7, #4]
+ 800080a:	681b      	ldr	r3, [r3, #0]
+    if ((readBackDtc->status == DTC_STATUS_ACTIVE) &&
+ 800080c:	4a09      	ldr	r2, [pc, #36]	@ (8000834 <TC_BB_01_Fault_DTC_Read+0x60>)
+ 800080e:	4293      	cmp	r3, r2
+ 8000810:	d108      	bne.n	8000824 <TC_BB_01_Fault_DTC_Read+0x50>
+        (tx[1] == 0x59U))
+ 8000812:	683b      	ldr	r3, [r7, #0]
+ 8000814:	3301      	adds	r3, #1
+ 8000816:	781b      	ldrb	r3, [r3, #0]
+        (readBackDtc->dtcCode == DTC_BRAKE_UV_FAULT) &&
+ 8000818:	2b59      	cmp	r3, #89	@ 0x59
+ 800081a:	d103      	bne.n	8000824 <TC_BB_01_Fault_DTC_Read+0x50>
+    {
+        bb01_result = 1U;
+ 800081c:	4b06      	ldr	r3, [pc, #24]	@ (8000838 <TC_BB_01_Fault_DTC_Read+0x64>)
+ 800081e:	2201      	movs	r2, #1
+ 8000820:	701a      	strb	r2, [r3, #0]
+ 8000822:	e003      	b.n	800082c <TC_BB_01_Fault_DTC_Read+0x58>
+    }
+    else
+    {
+        bb01_result = 0U;
+ 8000824:	4b04      	ldr	r3, [pc, #16]	@ (8000838 <TC_BB_01_Fault_DTC_Read+0x64>)
+ 8000826:	2200      	movs	r2, #0
+ 8000828:	701a      	strb	r2, [r3, #0]
+    }
+}
+ 800082a:	bf00      	nop
+ 800082c:	bf00      	nop
+ 800082e:	3708      	adds	r7, #8
+ 8000830:	46bd      	mov	sp, r7
+ 8000832:	bd80      	pop	{r7, pc}
+ 8000834:	00c12345 	.word	0x00c12345
+ 8000838:	2000005b 	.word	0x2000005b
+
+0800083c <TC_BB_02_DTC_Write_Clear>:
+ * Write 요청 시 0x6E 응답,
+ * Clear 요청 시 0x54 응답,
+ * 최종 DTC 상태는 inactive가 된다.
+ */
+static void TC_BB_02_DTC_Write_Clear(void)
+{
+ 800083c:	b580      	push	{r7, lr}
+ 800083e:	b084      	sub	sp, #16
+ 8000840:	af00      	add	r7, sp, #0
+    DTC_Record_t *dtc;
+    const uint8_t *tx;
+    uint8_t writeResponseOk;
+    uint8_t clearResponseOk;
+
+    CAN_MockReceiveUDSWrite(DTC_BRAKE_OC_FAULT);
+ 8000842:	4822      	ldr	r0, [pc, #136]	@ (80008cc <TC_BB_02_DTC_Write_Clear+0x90>)
+ 8000844:	f7ff fdc2 	bl	80003cc <CAN_MockReceiveUDSWrite>
+    CAN_Process();
+ 8000848:	f7ff fcdc 	bl	8000204 <CAN_Process>
+
+    tx = CAN_GetTxData();
+ 800084c:	f7ff fde6 	bl	800041c <CAN_GetTxData>
+ 8000850:	60b8      	str	r0, [r7, #8]
+
+    if (tx[1] == 0x6EU)
+ 8000852:	68bb      	ldr	r3, [r7, #8]
+ 8000854:	3301      	adds	r3, #1
+ 8000856:	781b      	ldrb	r3, [r3, #0]
+ 8000858:	2b6e      	cmp	r3, #110	@ 0x6e
+ 800085a:	d102      	bne.n	8000862 <TC_BB_02_DTC_Write_Clear+0x26>
+    {
+        writeResponseOk = 1U;
+ 800085c:	2301      	movs	r3, #1
+ 800085e:	73fb      	strb	r3, [r7, #15]
+ 8000860:	e001      	b.n	8000866 <TC_BB_02_DTC_Write_Clear+0x2a>
+    }
+    else
+    {
+        writeResponseOk = 0U;
+ 8000862:	2300      	movs	r3, #0
+ 8000864:	73fb      	strb	r3, [r7, #15]
+    }
+
+    EEPROM_Process();
+ 8000866:	f7ff fe1f 	bl	80004a8 <EEPROM_Process>
+    EEPROM_Process();
+ 800086a:	f7ff fe1d 	bl	80004a8 <EEPROM_Process>
+
+    CAN_MockReceiveUDSClear();
+ 800086e:	f7ff fd97 	bl	80003a0 <CAN_MockReceiveUDSClear>
+    CAN_Process();
+ 8000872:	f7ff fcc7 	bl	8000204 <CAN_Process>
+
+    tx = CAN_GetTxData();
+ 8000876:	f7ff fdd1 	bl	800041c <CAN_GetTxData>
+ 800087a:	60b8      	str	r0, [r7, #8]
+
+    if (tx[1] == 0x54U)
+ 800087c:	68bb      	ldr	r3, [r7, #8]
+ 800087e:	3301      	adds	r3, #1
+ 8000880:	781b      	ldrb	r3, [r3, #0]
+ 8000882:	2b54      	cmp	r3, #84	@ 0x54
+ 8000884:	d102      	bne.n	800088c <TC_BB_02_DTC_Write_Clear+0x50>
+    {
+        clearResponseOk = 1U;
+ 8000886:	2301      	movs	r3, #1
+ 8000888:	73bb      	strb	r3, [r7, #14]
+ 800088a:	e001      	b.n	8000890 <TC_BB_02_DTC_Write_Clear+0x54>
+    }
+    else
+    {
+        clearResponseOk = 0U;
+ 800088c:	2300      	movs	r3, #0
+ 800088e:	73bb      	strb	r3, [r7, #14]
+    }
+
+    EEPROM_Process();
+ 8000890:	f7ff fe0a 	bl	80004a8 <EEPROM_Process>
+    EEPROM_Process();
+ 8000894:	f7ff fe08 	bl	80004a8 <EEPROM_Process>
+
+    dtc = DTC_GetRecord();
+ 8000898:	f7ff fde6 	bl	8000468 <DTC_GetRecord>
+ 800089c:	6078      	str	r0, [r7, #4]
+
+    if ((writeResponseOk == 1U) &&
+ 800089e:	7bfb      	ldrb	r3, [r7, #15]
+ 80008a0:	2b01      	cmp	r3, #1
+ 80008a2:	d10a      	bne.n	80008ba <TC_BB_02_DTC_Write_Clear+0x7e>
+ 80008a4:	7bbb      	ldrb	r3, [r7, #14]
+ 80008a6:	2b01      	cmp	r3, #1
+ 80008a8:	d107      	bne.n	80008ba <TC_BB_02_DTC_Write_Clear+0x7e>
+        (clearResponseOk == 1U) &&
+        (dtc->status == DTC_STATUS_INACTIVE))
+ 80008aa:	687b      	ldr	r3, [r7, #4]
+ 80008ac:	791b      	ldrb	r3, [r3, #4]
+        (clearResponseOk == 1U) &&
+ 80008ae:	2b00      	cmp	r3, #0
+ 80008b0:	d103      	bne.n	80008ba <TC_BB_02_DTC_Write_Clear+0x7e>
+    {
+        bb02_result = 1U;
+ 80008b2:	4b07      	ldr	r3, [pc, #28]	@ (80008d0 <TC_BB_02_DTC_Write_Clear+0x94>)
+ 80008b4:	2201      	movs	r2, #1
+ 80008b6:	701a      	strb	r2, [r3, #0]
+ 80008b8:	e003      	b.n	80008c2 <TC_BB_02_DTC_Write_Clear+0x86>
+    }
+    else
+    {
+        bb02_result = 0U;
+ 80008ba:	4b05      	ldr	r3, [pc, #20]	@ (80008d0 <TC_BB_02_DTC_Write_Clear+0x94>)
+ 80008bc:	2200      	movs	r2, #0
+ 80008be:	701a      	strb	r2, [r3, #0]
+    }
+}
+ 80008c0:	bf00      	nop
+ 80008c2:	bf00      	nop
+ 80008c4:	3710      	adds	r7, #16
+ 80008c6:	46bd      	mov	sp, r7
+ 80008c8:	bd80      	pop	{r7, pc}
+ 80008ca:	bf00      	nop
+ 80008cc:	00c12445 	.word	0x00c12445
+ 80008d0:	2000005c 	.word	0x2000005c
+
+080008d4 <UART_Process>:
+ * 하드웨어가 없는 환경이므로 UART Polling 동작을 Mock 처리한다.
+ * 실제 HAL/CubeMX 프로젝트에서는 HAL_UART_Transmit()으로 대체 가능하다.
+ */
+
+void UART_Process(void)
+{
+ 80008d4:	b480      	push	{r7}
+ 80008d6:	b085      	sub	sp, #20
+ 80008d8:	af00      	add	r7, sp, #0
+    const char msg[] = "System OK\r\n";
+ 80008da:	4a05      	ldr	r2, [pc, #20]	@ (80008f0 <UART_Process+0x1c>)
+ 80008dc:	1d3b      	adds	r3, r7, #4
+ 80008de:	ca07      	ldmia	r2, {r0, r1, r2}
+ 80008e0:	e883 0007 	stmia.w	r3, {r0, r1, r2}
+    /*
+     * UART Polling 방식 로그 출력 위치
+     * 현재 프로젝트는 HAL UART 핸들이 없으므로 빌드용으로 메시지를 사용 처리만 한다.
+     */
+    (void)msg;
+}
+ 80008e4:	bf00      	nop
+ 80008e6:	3714      	adds	r7, #20
+ 80008e8:	46bd      	mov	sp, r7
+ 80008ea:	f85d 7b04 	ldr.w	r7, [sp], #4
+ 80008ee:	4770      	bx	lr
+ 80008f0:	080009b8 	.word	0x080009b8
+
+080008f4 <Reset_Handler>:
+
+  .section .text.Reset_Handler
+  .weak Reset_Handler
+  .type Reset_Handler, %function
+Reset_Handler:
+  ldr   r0, =_estack
+ 80008f4:	480d      	ldr	r0, [pc, #52]	@ (800092c <LoopForever+0x2>)
+  mov   sp, r0          /* set stack pointer */
+ 80008f6:	4685      	mov	sp, r0
+/* Call the clock system initialization function.*/
+  bl  SystemInit
+ 80008f8:	f3af 8000 	nop.w
+
+/* Copy the data segment initializers from flash to SRAM */
+  ldr r0, =_sdata
+ 80008fc:	480c      	ldr	r0, [pc, #48]	@ (8000930 <LoopForever+0x6>)
+  ldr r1, =_edata
+ 80008fe:	490d      	ldr	r1, [pc, #52]	@ (8000934 <LoopForever+0xa>)
+  ldr r2, =_sidata
+ 8000900:	4a0d      	ldr	r2, [pc, #52]	@ (8000938 <LoopForever+0xe>)
+  movs r3, #0
+ 8000902:	2300      	movs	r3, #0
+  b LoopCopyDataInit
+ 8000904:	e002      	b.n	800090c <LoopCopyDataInit>
+
+08000906 <CopyDataInit>:
+
+CopyDataInit:
+  ldr r4, [r2, r3]
+ 8000906:	58d4      	ldr	r4, [r2, r3]
+  str r4, [r0, r3]
+ 8000908:	50c4      	str	r4, [r0, r3]
+  adds r3, r3, #4
+ 800090a:	3304      	adds	r3, #4
+
+0800090c <LoopCopyDataInit>:
+
+LoopCopyDataInit:
+  adds r4, r0, r3
+ 800090c:	18c4      	adds	r4, r0, r3
+  cmp r4, r1
+ 800090e:	428c      	cmp	r4, r1
+  bcc CopyDataInit
+ 8000910:	d3f9      	bcc.n	8000906 <CopyDataInit>
+
+/* Zero fill the bss segment. */
+  ldr r2, =_sbss
+ 8000912:	4a0a      	ldr	r2, [pc, #40]	@ (800093c <LoopForever+0x12>)
+  ldr r4, =_ebss
+ 8000914:	4c0a      	ldr	r4, [pc, #40]	@ (8000940 <LoopForever+0x16>)
+  movs r3, #0
+ 8000916:	2300      	movs	r3, #0
+  b LoopFillZerobss
+ 8000918:	e001      	b.n	800091e <LoopFillZerobss>
+
+0800091a <FillZerobss>:
+
+FillZerobss:
+  str  r3, [r2]
+ 800091a:	6013      	str	r3, [r2, #0]
+  adds r2, r2, #4
+ 800091c:	3204      	adds	r2, #4
+
+0800091e <LoopFillZerobss>:
+
+LoopFillZerobss:
+  cmp r2, r4
+ 800091e:	42a2      	cmp	r2, r4
+  bcc FillZerobss
+ 8000920:	d3fb      	bcc.n	800091a <FillZerobss>
+
+
+/* Call static constructors */
+  bl __libc_init_array
+ 8000922:	f000 f819 	bl	8000958 <__libc_init_array>
+/* Call the application's entry point.*/
+
+  bl main
+ 8000926:	f7ff fe36 	bl	8000596 <main>
+
+0800092a <LoopForever>:
+
+LoopForever:
+  b LoopForever
+ 800092a:	e7fe      	b.n	800092a <LoopForever>
+  ldr   r0, =_estack
+ 800092c:	20020000 	.word	0x20020000
+  ldr r0, =_sdata
+ 8000930:	20000000 	.word	0x20000000
+  ldr r1, =_edata
+ 8000934:	20000004 	.word	0x20000004
+  ldr r2, =_sidata
+ 8000938:	080009cc 	.word	0x080009cc
+  ldr r2, =_sbss
+ 800093c:	20000004 	.word	0x20000004
+  ldr r4, =_ebss
+ 8000940:	20000060 	.word	0x20000060
+
+08000944 <ADC_IRQHandler>:
+ * @retval : None
+*/
+  .section .text.Default_Handler,"ax",%progbits
+Default_Handler:
+Infinite_Loop:
+  b Infinite_Loop
+ 8000944:	e7fe      	b.n	8000944 <ADC_IRQHandler>
+
+08000946 <memset>:
+ 8000946:	4402      	add	r2, r0
+ 8000948:	4603      	mov	r3, r0
+ 800094a:	4293      	cmp	r3, r2
+ 800094c:	d100      	bne.n	8000950 <memset+0xa>
+ 800094e:	4770      	bx	lr
+ 8000950:	f803 1b01 	strb.w	r1, [r3], #1
+ 8000954:	e7f9      	b.n	800094a <memset+0x4>
+	...
+
+08000958 <__libc_init_array>:
+ 8000958:	b570      	push	{r4, r5, r6, lr}
+ 800095a:	4b0d      	ldr	r3, [pc, #52]	@ (8000990 <__libc_init_array+0x38>)
+ 800095c:	4d0d      	ldr	r5, [pc, #52]	@ (8000994 <__libc_init_array+0x3c>)
+ 800095e:	1b5b      	subs	r3, r3, r5
+ 8000960:	109c      	asrs	r4, r3, #2
+ 8000962:	2600      	movs	r6, #0
+ 8000964:	42a6      	cmp	r6, r4
+ 8000966:	d109      	bne.n	800097c <__libc_init_array+0x24>
+ 8000968:	f000 f81a 	bl	80009a0 <_init>
+ 800096c:	4d0a      	ldr	r5, [pc, #40]	@ (8000998 <__libc_init_array+0x40>)
+ 800096e:	4b0b      	ldr	r3, [pc, #44]	@ (800099c <__libc_init_array+0x44>)
+ 8000970:	1b5b      	subs	r3, r3, r5
+ 8000972:	109c      	asrs	r4, r3, #2
+ 8000974:	2600      	movs	r6, #0
+ 8000976:	42a6      	cmp	r6, r4
+ 8000978:	d105      	bne.n	8000986 <__libc_init_array+0x2e>
+ 800097a:	bd70      	pop	{r4, r5, r6, pc}
+ 800097c:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000980:	4798      	blx	r3
+ 8000982:	3601      	adds	r6, #1
+ 8000984:	e7ee      	b.n	8000964 <__libc_init_array+0xc>
+ 8000986:	f855 3b04 	ldr.w	r3, [r5], #4
+ 800098a:	4798      	blx	r3
+ 800098c:	3601      	adds	r6, #1
+ 800098e:	e7f2      	b.n	8000976 <__libc_init_array+0x1e>
+ 8000990:	080009c4 	.word	0x080009c4
+ 8000994:	080009c4 	.word	0x080009c4
+ 8000998:	080009c4 	.word	0x080009c4
+ 800099c:	080009c8 	.word	0x080009c8
+
+080009a0 <_init>:
+ 80009a0:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80009a2:	bf00      	nop
+ 80009a4:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 80009a6:	bc08      	pop	{r3}
+ 80009a8:	469e      	mov	lr, r3
+ 80009aa:	4770      	bx	lr
+
+080009ac <_fini>:
+ 80009ac:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80009ae:	bf00      	nop
+ 80009b0:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 80009b2:	bc08      	pop	{r3}
+ 80009b4:	469e      	mov	lr, r3
+ 80009b6:	4770      	bx	lr

@@ -1,0 +1,5 @@
+../Src/testcase.c:26:6:Run_TestCases	8	static
+../Src/testcase.c:44:13:TC_WB_01_Reg07_BuckA_UV	16	static
+../Src/testcase.c:72:13:TC_WB_02_Reg08_BuckB_OC	16	static
+../Src/testcase.c:103:13:TC_BB_01_Fault_DTC_Read	16	static
+../Src/testcase.c:154:13:TC_BB_02_DTC_Write_Clear	24	static

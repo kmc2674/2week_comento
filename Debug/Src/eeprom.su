@@ -1,0 +1,4 @@
+../Src/eeprom.c:29:6:EEPROM_RequestWrite	4	static
+../Src/eeprom.c:34:6:EEPROM_Process	8	static
+../Src/eeprom.c:63:13:EEPROM_StartWriteDTC_DMA	16	static
+../Src/eeprom.c:87:13:EEPROM_StartReadDTC_DMA	16	static

@@ -1,0 +1,3 @@
+../Src/dtc.c:7:6:DTC_Create	16	static
+../Src/dtc.c:17:15:DTC_GetRecord	4	static
+../Src/dtc.c:22:15:DTC_GetReadBackRecord	4	static

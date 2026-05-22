@@ -1,0 +1,3 @@
+../Src/pmic.c:40:6:PMIC_Process	8	static
+../Src/pmic.c:122:13:PMIC_StartI2CRead_DMA	16	static
+../Src/pmic.c:174:13:PMIC_SetBuckVoltage_Mock	16	static

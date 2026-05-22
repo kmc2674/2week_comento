@@ -1,0 +1,8 @@
+../Src/can_app.c:42:6:CAN_Process	8	static
+../Src/can_app.c:82:13:CAN_SendDTC_UDS	16	static
+../Src/can_app.c:136:13:CAN_ClearDTC_UDS	16	static
+../Src/can_app.c:164:13:CAN_WriteDTC_UDS	16	static
+../Src/can_app.c:200:6:CAN_MockReceiveUDSRead	8	static
+../Src/can_app.c:210:6:CAN_MockReceiveUDSClear	8	static
+../Src/can_app.c:220:6:CAN_MockReceiveUDSWrite	16	static
+../Src/can_app.c:233:16:CAN_GetTxData	4	static
